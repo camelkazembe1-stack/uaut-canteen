@@ -1,1 +1,2 @@
-// Menu page interactions can be added here.
+import { renderSidebar } from "../sidebar.js";
+renderSidebar();
