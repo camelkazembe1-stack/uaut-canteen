@@ -380,3 +380,88 @@ main {
     padding-inline: 3px;
   }
 }
+
+/* Natural-height phone layout: no square food cards or cramped controls. */
+@media (max-width: 760px) {
+  body { padding: 12px 12px 88px !important; }
+  .menu-header { min-height: 58px; }
+  main {
+    width: 100%;
+    max-width: 100%;
+    margin: 14px auto 0;
+    padding: 16px 12px;
+    border-radius: 13px;
+  }
+  .menu-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .menu-item-card,
+  .menu-item-card:not(.manager-card) {
+    aspect-ratio: auto !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .menu-item-card h3 { font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .menu-item-card p { min-height: 0; font-size: .88rem; line-height: 1.4; overflow: visible; }
+  .menu-item-card strong { margin-top: 5px; font-size: .95rem; }
+  .menu-item-photo,
+  .menu-item-card:not(.manager-card) .menu-item-photo {
+    width: 100%;
+    height: 150px;
+    max-height: 150px;
+    aspect-ratio: auto;
+    object-fit: cover;
+    margin-bottom: 10px;
+  }
+  .order-food-button,
+  .food-order-form button,
+  .stock-update-form button {
+    width: 100%;
+    min-height: 44px;
+    margin: 8px 0 0;
+    padding: 10px 8px;
+    font-size: .9rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .food-order-form {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+  .food-order-form input,
+  .stock-update-form input {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .add-menu-form { padding: 14px; }
+  .menu-form-actions { display: grid; grid-template-columns: 1fr; }
+  .menu-form-actions button { width: 100%; min-height: 44px; }
+  .add-menu-button { min-height: 44px; }
+  .owner-order-card { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 420px) {
+  body { padding: 10px 10px 84px !important; }
+  .menu-items { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .menu-item-card,
+  .menu-item-card:not(.manager-card) { padding: 13px; }
+  .menu-item-photo,
+  .menu-item-card:not(.manager-card) .menu-item-photo {
+    height: 180px;
+    max-height: 180px;
+  }
+  .menu-header { padding-top: 56px; }
+  .menu-header h1 { font-size: 1.8rem; }
+  .add-menu-button { max-width: 48%; padding: 10px 12px; font-size: .88rem; }
+}
