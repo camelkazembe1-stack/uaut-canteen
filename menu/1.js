@@ -181,7 +181,8 @@ function loadMenu() {
                 transaction.update(menuRef, {
                   quantity: latestQuantity - units,
                   stockUpdatedAt: serverTimestamp(),
-                  stockUpdatedBy: auth.currentUser.uid
+                  stockUpdatedBy: auth.currentUser.uid,
+                  lastOrderId: orderRef.id
                 });
                 transaction.set(orderRef, {
                   itemId: itemDoc.id,
