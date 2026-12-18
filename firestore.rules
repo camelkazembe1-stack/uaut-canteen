@@ -1,6 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isCanteenMenuOwner() {
+      let profile = get(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid)).data;
+      return request.auth != null
+        && profile.name is string
+        && profile.name.matches('(?i)^kazembe$')
+        && profile.phone is string
+        && profile.phone.matches('^(0780526437|\+255780526437|255780526437)$');
+    }
+
     match /canteenCustomers/{userId} {
       allow create: if request.auth != null
         && request.auth.uid == userId
@@ -19,6 +28,20 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.phone is string;
       allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /canteenMenu/{itemId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && isCanteenMenuOwner()
+        && request.resource.data.keys().hasOnly(['name', 'price', 'description', 'createdAt', 'createdBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.description is string
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if request.auth != null && isCanteenMenuOwner();
     }
   }
 }
