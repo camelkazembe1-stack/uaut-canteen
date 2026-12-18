@@ -43,5 +43,3 @@ main {
   border-radius: 16px;
   background: #fff;
 }
-@media(max-width:760px){body{padding:18px 16px 92px}.menu-header{margin-top:8px}}
-@media(min-width:761px){body{padding:28px 34px}}
