@@ -77,7 +77,7 @@ function loadMenu() {
       console.error("Menu subscription failed:", error);
     }
   );
-
+}
 
 addButton.addEventListener("click", () => {
   form.hidden = !form.hidden;
