@@ -2,7 +2,7 @@ import { auth, db, onAuthStateChanged, getCustomerProfile, renderSidebar } from 
 
 // Ensure the shared navigation is present even when this page is opened directly.
 renderSidebar();
-import { addDoc, collection, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { addDoc, collection, doc, onSnapshot, query, orderBy, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const OWNER_NAME = "kazembe";
 const OWNER_PHONE = "0780526437";
@@ -32,6 +32,7 @@ form.innerHTML = `
   <h3>Add a menu item</h3>
   <label>Item name<input name="name" type="text" maxlength="80" required placeholder="e.g. Chips mayai"></label>
   <label>Price (TZS)<input name="price" type="number" min="1" step="1" required placeholder="e.g. 5000"></label>
+  <label>Available quantity<input name="quantity" type="number" min="0" step="1" required value="1" placeholder="e.g. 20"></label>
   <label>Description<textarea name="description" rows="3" maxlength="300" placeholder="Describe the item"></textarea></label>
   <div class="menu-form-actions">
     <button type="button" class="cancel-menu-button">Cancel</button>
@@ -49,6 +50,7 @@ function showMessage(text, error = false) {
 }
 
 let menuUnsubscribe = null;
+let isCanteenManager = false;
 
 function loadMenu() {
   if (menuUnsubscribe) menuUnsubscribe();
@@ -61,8 +63,12 @@ function loadMenu() {
         return;
       }
       itemsBox.replaceChildren();
+      let visibleCount = 0;
       snapshot.forEach((itemDoc) => {
         const item = itemDoc.data();
+        const quantity = Number.isInteger(Number(item.quantity)) ? Number(item.quantity) : 0;
+        if (quantity <= 0 && !isCanteenManager) return;
+        visibleCount++;
         const card = document.createElement("article");
         card.className = "menu-item-card";
         // Show a photo when one exists on the Firestore menu item.
@@ -83,9 +89,43 @@ function loadMenu() {
         description.textContent = item.description || "";
         const price = document.createElement("strong");
         price.textContent = "TZS " + Number(item.price || 0).toLocaleString("en-TZ");
-        card.append(title, description, price);
+        const stock = document.createElement("small");
+        stock.className = "menu-stock";
+        stock.textContent = quantity > 0 ? "Available: " + quantity : "Sold out — hidden from customers";
+        card.append(title, description, price, stock);
+        if (isCanteenManager) {
+          const stockForm = document.createElement("form");
+          stockForm.className = "stock-update-form";
+          stockForm.innerHTML = '<label>Update quantity<input name="quantity" type="number" min="0" step="1" required value="' + quantity + '"></label><button type="submit">Save stock</button>';
+          stockForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const nextQuantity = Number(stockForm.elements.quantity.value);
+            const saveButton = stockForm.querySelector("button");
+            if (!Number.isInteger(nextQuantity) || nextQuantity < 0) {
+              showMessage("Enter a whole quantity of zero or more.", true);
+              return;
+            }
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+            try {
+              await updateDoc(doc(db, "canteenMenu", itemDoc.id), {
+                quantity: nextQuantity,
+                stockUpdatedAt: serverTimestamp(),
+                stockUpdatedBy: auth.currentUser?.uid || null
+              });
+              showMessage(nextQuantity === 0 ? (item.name || "Item") + " is sold out and hidden from customers." : (item.name || "Item") + " stock updated: " + nextQuantity + " available.");
+            } catch (error) {
+              console.error("Stock update failed:", error);
+              showMessage("Could not update quantity. Check Firestore update permissions.", true);
+              saveButton.disabled = false;
+              saveButton.textContent = "Save stock";
+            }
+          });
+          card.appendChild(stockForm);
+        }
         itemsBox.appendChild(card);
       });
+      if (visibleCount === 0) itemsBox.innerHTML = '<div class="empty-menu">No menu items are currently available.</div>';
     },
     (error) => {
       itemsBox.innerHTML = '<div class="empty-menu"><strong>Menu could not be loaded.</strong><br>Check your connection or Firestore read permissions, then try again.</div>';
@@ -111,16 +151,17 @@ form.addEventListener("submit", async (event) => {
   const data = new FormData(form);
   const name = String(data.get("name") || "").trim();
   const price = Number(data.get("price"));
+  const quantity = Number(data.get("quantity"));
   const description = String(data.get("description") || "").trim();
-  if (!name || !Number.isFinite(price) || price <= 0) {
-    showMessage("Enter a valid item name and price.", true);
+  if (!name || !Number.isFinite(price) || price <= 0 || !Number.isInteger(quantity) || quantity < 0) {
+    showMessage("Enter a valid item name, price and whole available quantity.", true);
     return;
   }
   submit.disabled = true;
   submit.textContent = "Saving...";
   try {
     await addDoc(collection(db, "canteenMenu"), {
-      name, price, description, createdAt: serverTimestamp(),
+      name, price, description, quantity, createdAt: serverTimestamp(),
       createdBy: auth.currentUser?.uid || null
     });
     form.reset();
@@ -146,11 +187,14 @@ onAuthStateChanged(auth, async (user) => {
     const cleanOwnerPhone = OWNER_PHONE.replace(/\D/g, "");
     const isOwner = String(profile?.name || "").trim().toLowerCase() === OWNER_NAME &&
       cleanPhone === cleanOwnerPhone;
+    isCanteenManager = isOwner;
     addButton.hidden = !isOwner;
+    loadMenu();
   } catch (error) {
+    isCanteenManager = false;
     addButton.hidden = true;
+    loadMenu();
     console.error("Owner check failed:", error);
   }
 });
 
-loadMenu();
