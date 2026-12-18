@@ -43,3 +43,9 @@ main {
   border-radius: 16px;
   background: #fff;
 }
+@media (max-width: 760px) {
+  body { padding-bottom: 96px; }
+}
+@media (min-width: 761px) {
+  body { padding: 28px 34px; }
+}
