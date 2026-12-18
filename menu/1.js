@@ -103,19 +103,25 @@ function listenForOwnerOrders() {
                 if ((latestOrder.data().status || "New") !== "New") {
                   throw new Error("This order has already been processed.");
                 }
-                const latestMenu = await transaction.get(menuRef);
-                if (!latestMenu.exists()) throw new Error("The menu item no longer exists.");
-                const currentStock = Number(latestMenu.data().quantity || 0);
-                const servedUnits = Number(latestOrder.data().units || 0);
+                const orderData = latestOrder.data();
+                const servedUnits = Number(orderData.units || 0);
                 if (!Number.isInteger(servedUnits) || servedUnits < 1) throw new Error("Invalid order quantity.");
-                if (currentStock < servedUnits) {
-                  throw new Error("Not enough stock to serve this order. Available: " + currentStock + ".");
+
+                // New orders are deducted when served. Older orders already reserved
+                // their stock at submission, so do not deduct those a second time.
+                if (orderData.stockReserved === false) {
+                  const latestMenu = await transaction.get(menuRef);
+                  if (!latestMenu.exists()) throw new Error("The menu item no longer exists.");
+                  const currentStock = Number(latestMenu.data().quantity || 0);
+                  if (currentStock < servedUnits) {
+                    throw new Error("Not enough stock to serve this order. Available: " + currentStock + ".");
+                  }
+                  transaction.update(menuRef, {
+                    quantity: currentStock - servedUnits,
+                    stockUpdatedAt: serverTimestamp(),
+                    stockUpdatedBy: auth.currentUser.uid
+                  });
                 }
-                transaction.update(menuRef, {
-                  quantity: currentStock - servedUnits,
-                  stockUpdatedAt: serverTimestamp(),
-                  stockUpdatedBy: auth.currentUser.uid
-                });
                 transaction.update(orderRef, {
                   status: "Served",
                   servedAt: serverTimestamp(),
@@ -235,6 +241,7 @@ function loadMenu() {
                   customerName: currentCustomerProfile.name,
                   customerPhone: currentCustomerProfile.phone,
                   status: "New",
+                  stockReserved: false,
                   createdAt: serverTimestamp()
                 });
               });
