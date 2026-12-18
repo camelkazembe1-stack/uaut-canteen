@@ -75,7 +75,17 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && request.resource.data.createdBy == request.auth.uid;
 
-      allow update, delete: if isCanteenMenuOwner();
+      allow update: if isCanteenMenuOwner()
+        || (request.auth != null
+          && resource.data.quantity is int
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity >= 0
+          && request.resource.data.quantity < resource.data.quantity
+          && request.resource.data.lastOrderId is string
+          && getAfter(/databases/$(database)/documents/canteenOrders/$(request.resource.data.lastOrderId)).data.customerUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/canteenOrders/$(request.resource.data.lastOrderId)).data.itemId == itemId
+          && getAfter(/databases/$(database)/documents/canteenOrders/$(request.resource.data.lastOrderId)).data.units == resource.data.quantity - request.resource.data.quantity);
+      allow delete: if isCanteenMenuOwner();
     }
   }
 }
