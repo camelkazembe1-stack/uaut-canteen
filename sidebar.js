@@ -54,7 +54,7 @@ export function renderSidebar() {
     body { position: relative; isolation: isolate; }
     body::before {
       content: ""; position: fixed; inset: 0; z-index: -1;
-      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3MPyytqz5oaEZFd8GBXiusEnVr8mnvafH1sArFEAbrw&s=10");
+      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRhvX84RPisarTOC0z60C3owPJSnILSrTXGDIwsbz8LA&s=10");
       background-position: center; background-size: cover; background-repeat: no-repeat;
     }
     .uaut-sidebar {
