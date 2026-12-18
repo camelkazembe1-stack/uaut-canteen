@@ -21,6 +21,8 @@
     body {
       min-height: 100vh;
       min-height: 100dvh;
+      position: relative;
+      isolation: isolate;
       display: grid;
       place-items: center;
       padding: 24px;
@@ -29,13 +31,29 @@
       background: #f3f8f4;
     }
 
+    /* Rotate the background layer without rotating the page content. */
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: 100dvh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRhvX84RPisarTOC0z60C3owPJSnILSrTXGDIwsbz8LA&s=10");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
     main {
       width: min(100%, 680px);
       max-height: calc(100dvh - 48px);
       overflow: auto;
       padding: 64px 28px;
       text-align: center;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid #e0ebe3;
       border-radius: 20px;
       box-shadow: 0 16px 45px rgba(23, 59, 43, 0.08);
