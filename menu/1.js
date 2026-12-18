@@ -145,13 +145,19 @@ function loadMenu() {
           orderForm.className = "food-order-form";
           orderForm.hidden = true;
           orderForm.innerHTML = '<label>Units<input name="units" type="number" min="1" max="' + quantity + '" step="1" value="1" required></label><button type="submit">Submit order</button><button type="button" class="cancel-order-button">Cancel</button>';
-          orderButton.addEventListener("click", () => {
+          function openOrderForm() {
             if (!auth.currentUser || !currentCustomerProfile) {
               showMessage("Please log in on the home page before placing an order.", true);
               return;
             }
-            orderForm.hidden = !orderForm.hidden;
-            if (!orderForm.hidden) orderForm.querySelector("input").focus();
+            orderForm.hidden = false;
+            orderForm.querySelector("input").focus();
+          }
+          orderButton.addEventListener("click", openOrderForm);
+          // Tapping anywhere on an available food card opens its order controls.
+          card.addEventListener("click", (event) => {
+            if (event.target.closest("button, input, label, form, a")) return;
+            openOrderForm();
           });
           orderForm.querySelector(".cancel-order-button").addEventListener("click", () => {
             orderForm.hidden = true;
