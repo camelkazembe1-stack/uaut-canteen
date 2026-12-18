@@ -91,3 +91,15 @@ main {
   .menu-header h1 { margin: 0 auto; }
   .add-menu-button { top: 0; right: 0; }
 }
+
+
+/* Optional food photos on menu cards */
+.menu-item-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 0 0 14px;
+  background: #f1f5f2;
+}
