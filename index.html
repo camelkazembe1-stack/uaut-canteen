@@ -1,42 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173b2b">
-<meta name="description" content="UAUT Canteen">
-<title>UAUT Canteen</title>
-<style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f3f8f4}
-#canteen-app{display:block;width:100%;height:100%;border:0;background:#f3f8f4}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b2b">
+  <meta name="description" content="UAUT Canteen">
+  <title>UAUT Canteen</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#f3f8f4;color:#173b2b}
+    body{padding:32px}
+    main{max-width:680px;margin:10vh auto;padding:48px 28px;text-align:center;background:#fff;border:1px solid #e0ebe3;border-radius:20px}
+    h1{font-size:clamp(2rem,6vw,3.2rem)}
+    a{display:inline-block;margin-top:18px;padding:12px 24px;border-radius:30px;background:#173b2b;color:#fff;text-decoration:none}
+  </style>
 </head>
 <body>
-<iframe id="canteen-app" title="UAUT Canteen" src="about:blank" allow="clipboard-read; clipboard-write"></iframe>
-<script>
-(function(){
-const frame=document.getElementById("canteen-app");
-const routes={"/":"/home/1.html","/home":"/home/1.html","/menu":"/menu/1.html"};
-function cleanPath(){let p=location.pathname.replace(/\\/+$/,"")||"/";return routes[p]|| (p.endsWith(".html")?p:"/home/1.html");}
-function openPage(path,replace){
-const target=routes[path]||path;
-if(!target||target[0]!=="/"||target.startsWith("//"))return;
-if(replace)history.replaceState({route:path},"",path);
-else history.pushState({route:path},"",path);
-frame.src=target;
-}
-const first=cleanPath();
-if(location.pathname.endsWith(".html"))history.replaceState({route:"/"},"","/");
-else if(!routes[location.pathname])history.replaceState({route:"/"},"","/");
-frame.src=first;
-window.addEventListener("message",e=>{
-if(e.origin!==location.origin||!e.data||e.data.type!=="UAUT_NAV")return;
-const target=e.data.target;
-if(typeof target!=="string"||!routes[target])return;
-openPage(target,false);
-});
-window.addEventListener("popstate",()=>{frame.src=cleanPath();});
-})();
-</script>
+  <main>
+    <h1>Welcome to UAUT Canteen</h1>
+    <p>Good food. Great service. Welcome!</p>
+    <a href="/menu">View Menu</a>
+  </main>
 </body>
 </html>
