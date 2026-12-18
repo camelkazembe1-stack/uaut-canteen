@@ -74,6 +74,46 @@
       background: #24583f;
     }
 
+    .login-button {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 108px;
+      padding: 12px 22px;
+      border: 2px solid #173b2b;
+      border-radius: 999px;
+      background: #fff;
+      color: #173b2b;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(23, 59, 43, 0.12);
+    }
+
+    .login-button:hover {
+      background: #eaf2ec;
+    }
+
+    @media (max-width: 480px) {
+      .menu-button {
+        left: 24px;
+        transform: none;
+        min-width: 100px;
+        padding-inline: 18px;
+      }
+
+      .login-button {
+        right: 24px;
+        min-width: 92px;
+        padding-inline: 16px;
+      }
+    }
+
     main {
       width: min(100%, 680px);
       max-height: calc(100dvh - 48px);
@@ -101,6 +141,7 @@
 </head>
 <body>
   <a class="menu-button" href="menu/1.html">MENU</a>
+  <button class="login-button" type="button">LOGIN</button>
   <main>
     <h1>Welcome to UAUT Canteen</h1>
     <p>Good food. Great service. Welcome!</p>
