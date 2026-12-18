@@ -1,9 +1,10 @@
-// UAUT Canteen — shared Firebase configuration and initialization.
-// Firebase web config is public client configuration, not a server secret.
-// Protect the project with Firebase Security Rules and API-key restrictions.
+// UAUT Canteen shared Firebase services.
+// Browser Firebase configuration is public client configuration, not a server secret.
+// Enable Anonymous Authentication and create a Cloud Firestore database in Firebase Console.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
 
 export const firebaseConfig = {
@@ -18,8 +19,25 @@ export const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const analytics = isSupported().then((supported) => supported ? getAnalytics(app) : null);
 
-// Analytics is optional and is initialized only where the browser supports it.
-export const analytics = isSupported().then((supported) =>
-  supported ? getAnalytics(app) : null
-);
+export { onAuthStateChanged, signInAnonymously, signOut };
+
+export async function saveCustomerProfile(name, phone) {
+  let user = auth.currentUser;
+  if (!user) user = (await signInAnonymously(auth)).user;
+  await setDoc(doc(db, "canteenCustomers", user.uid), {
+    uid: user.uid,
+    name: name.trim(),
+    phone: phone.trim(),
+    createdAt: serverTimestamp()
+  }, { merge: true });
+  return { uid: user.uid, name: name.trim(), phone: phone.trim() };
+}
+
+export async function getCustomerProfile(user) {
+  if (!user) return null;
+  const snapshot = await getDoc(doc(db, "canteenCustomers", user.uid));
+  return snapshot.exists() ? snapshot.data() : null;
+}
