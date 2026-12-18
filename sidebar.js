@@ -58,11 +58,28 @@ export function renderSidebar() {
       background-position: center; background-size: cover; background-repeat: no-repeat;
     }
     .uaut-sidebar {
-      position: fixed; z-index: 1000; inset: 0 auto 0 0; width: 250px;
-      display: flex; flex-direction: column; padding: 28px 18px;
+      position: fixed; z-index: 1101; inset: 0 auto 0 0; width: 250px;
+      display: flex; flex-direction: column; padding: 76px 18px 28px;
       color: #fff; background: #173b2b; box-shadow: 8px 0 28px rgba(10,35,22,.12);
       font-family: Arial, Helvetica, sans-serif;
+      transform: translateX(0); transition: transform .25s ease;
     }
+    .uaut-menu-toggle {
+      position: fixed; z-index: 1103; top: 14px; left: 14px;
+      width: 46px; height: 46px; display: grid; place-items: center;
+      border: 0; border-radius: 11px; background: #173b2b; color: #fff;
+      box-shadow: 0 3px 12px rgba(0,0,0,.2); cursor: pointer;
+      font-size: 25px; line-height: 1;
+    }
+    .uaut-menu-toggle:hover { background: #24583f; }
+    .uaut-sidebar-backdrop {
+      position: fixed; z-index: 1100; inset: 0; border: 0;
+      background: rgba(0,0,0,.38); opacity: 1; visibility: visible;
+    }
+    .uaut-sidebar-backdrop[hidden] { display: none; }
+    body.uaut-sidebar-closed .uaut-sidebar { transform: translateX(-105%); }
+    body.uaut-sidebar-closed .uaut-sidebar-backdrop { opacity: 0; visibility: hidden; }
+    body.uaut-sidebar-closed { margin-left: 0 !important; width: 100% !important; }
     .uaut-brand { padding: 5px 10px 30px; font-size: 21px; font-weight: 800; letter-spacing: .4px; }
     .uaut-nav { display: grid; gap: 9px; }
     .uaut-nav a {
@@ -74,18 +91,16 @@ export function renderSidebar() {
     .uaut-sidebar-foot { margin-top: auto; padding: 12px 10px; color: #b9d0c0; font-size: 12px; }
     @media (min-width: 761px) {
       body { margin-left: 250px !important; width: calc(100% - 250px) !important; }
+      body.uaut-sidebar-closed { margin-left: 0 !important; width: 100% !important; }
     }
     @media (max-width: 760px) {
-      .uaut-sidebar {
-        inset: auto 0 0; width: 100%; height: calc(70px + env(safe-area-inset-bottom));
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        box-shadow: 0 -5px 22px rgba(10,35,22,.14);
-      }
-      .uaut-brand, .uaut-sidebar-foot { display: none; }
-      .uaut-nav { height: 100%; display: flex; align-items: center; justify-content: space-around; gap: 5px; }
-      .uaut-nav a { flex: 1; min-width: 0; justify-content: center; flex-direction: column; gap: 3px; padding: 5px 2px; font-size: 11px; }
-      .uaut-icon { width: auto; font-size: 20px; }
-      body { padding-bottom: 88px !important; overflow-y: auto !important; }
+      .uaut-sidebar { width: min(290px, 84vw); padding: 78px 16px 24px; }
+      .uaut-brand { padding: 8px 10px 30px; }
+      .uaut-nav { display: grid; gap: 9px; }
+      .uaut-nav a { justify-content: flex-start; flex-direction: row; padding: 14px; font-size: 14px; }
+      .uaut-icon { width: 23px; font-size: 20px; }
+      body { margin-left: 0 !important; width: 100% !important; padding-bottom: 24px !important; overflow-y: auto !important; }
+      body.uaut-sidebar-closed .uaut-sidebar { transform: translateX(-105%); }
     }
   `;
   document.head.appendChild(style);
@@ -102,6 +117,38 @@ export function renderSidebar() {
     <div class="uaut-sidebar-foot">Fresh food · Friendly service</div>
   `;
   document.body.appendChild(sidebar);
+
+  const menuToggle = document.createElement("button");
+  menuToggle.type = "button";
+  menuToggle.className = "uaut-menu-toggle";
+  menuToggle.setAttribute("aria-label", "Close navigation menu");
+  menuToggle.setAttribute("aria-expanded", "true");
+  menuToggle.textContent = "☰";
+  document.body.appendChild(menuToggle);
+
+  const backdrop = document.createElement("button");
+  backdrop.type = "button";
+  backdrop.className = "uaut-sidebar-backdrop";
+  backdrop.setAttribute("aria-label", "Close navigation menu");
+  document.body.appendChild(backdrop);
+
+  function setSidebarOpen(open) {
+    document.body.classList.toggle("uaut-sidebar-closed", !open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    menuToggle.textContent = open ? "×" : "☰";
+    backdrop.hidden = !open;
+  }
+  menuToggle.addEventListener("click", () => {
+    setSidebarOpen(document.body.classList.contains("uaut-sidebar-closed"));
+  });
+  backdrop.addEventListener("click", () => setSidebarOpen(false));
+  // Keep desktop navigation expanded; start mobile with the drawer closed.
+  setSidebarOpen(window.matchMedia("(min-width: 761px)").matches);
+  window.addEventListener("resize", () => {
+    if (window.matchMedia("(min-width: 761px)").matches &&
+        document.body.classList.contains("uaut-sidebar-closed")) setSidebarOpen(true);
+  });
 
   // Switch internal pages in-place: no full-page refresh and no loading screen.
   const view = document.createElement("div");
