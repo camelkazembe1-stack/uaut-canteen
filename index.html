@@ -47,6 +47,33 @@
       background-repeat: no-repeat;
     }
 
+    .menu-button {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 124px;
+      padding: 12px 26px;
+      border: 0;
+      border-radius: 999px;
+      background: #173b2b;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(23, 59, 43, 0.2);
+    }
+
+    .menu-button:hover {
+      background: #24583f;
+    }
+
     main {
       width: min(100%, 680px);
       max-height: calc(100dvh - 48px);
@@ -73,6 +100,7 @@
   </style>
 </head>
 <body>
+  <a class="menu-button" href="menu/1.html">MENU</a>
   <main>
     <h1>Welcome to UAUT Canteen</h1>
     <p>Good food. Great service. Welcome!</p>
