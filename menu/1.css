@@ -162,3 +162,46 @@ main {
   margin: 0 0 14px;
   background: #f1f5f2;
 }
+
+
+.menu-stock {
+  display: block;
+  margin-top: 6px;
+  color: #17633d;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.stock-update-form {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e0ebe3;
+  text-align: left;
+}
+.stock-update-form label {
+  display: block;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.stock-update-form input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid #cbd9cf;
+  border-radius: 6px;
+}
+.stock-update-form button {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: #173b2b;
+  color: #fff;
+  font-weight: 700;
+  font-size: .72rem;
+  cursor: pointer;
+}
+.stock-update-form button:disabled { opacity: .6; cursor: wait; }
