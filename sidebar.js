@@ -3,7 +3,7 @@
 // Enable Anonymous Authentication and create a Cloud Firestore database in Firebase Console.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
 
@@ -19,6 +19,8 @@ export const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+// Keep the anonymous Firebase login and customer profile active across refreshes and browser restarts.
+await setPersistence(auth, browserLocalPersistence);
 export const db = getFirestore(app);
 export const analytics = isSupported().then((supported) => supported ? getAnalytics(app) : null);
 
