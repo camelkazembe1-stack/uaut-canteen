@@ -49,3 +49,45 @@ main {
 @media (min-width: 761px) {
   body { padding: 28px 34px; }
 }
+
+
+/* Menu management */
+.menu-header { gap: 12px; }
+.add-menu-button {
+  position: absolute; right: 0; border: 0; border-radius: 10px;
+  padding: 12px 18px; background: #173b2b; color: #fff;
+  font-weight: 700; cursor: pointer;
+}
+.add-menu-button:hover, .save-menu-button:hover { background: #24583f; }
+.add-menu-button[hidden], .add-menu-form[hidden] { display: none !important; }
+.menu-intro { text-align: center; margin-bottom: 24px; }
+.menu-intro h2 { margin: 0 0 8px; }
+.menu-intro p { margin: 0; color: #607468; }
+.menu-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.menu-item-card, .empty-menu {
+  padding: 18px; border: 1px solid #e0ebe3; border-radius: 12px; background: #fff;
+}
+.menu-item-card h3 { margin: 0 0 8px; }
+.menu-item-card p { color: #607468; min-height: 22px; }
+.menu-item-card strong { color: #17633d; }
+.add-menu-form {
+  margin: 0 0 24px; padding: 22px; border: 1px solid #cbd9cf;
+  border-radius: 14px; background: #f8fbf8;
+}
+.add-menu-form h3 { margin: 0 0 16px; }
+.add-menu-form label { display: block; margin: 12px 0; font-weight: 700; }
+.add-menu-form input, .add-menu-form textarea {
+  display: block; width: 100%; margin-top: 7px; padding: 12px;
+  border: 1px solid #cbd9cf; border-radius: 9px; font: inherit;
+}
+.menu-form-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.menu-form-actions button { padding: 11px 16px; border: 0; border-radius: 9px; font-weight: 700; cursor: pointer; }
+.save-menu-button { background: #173b2b; color: white; }
+.cancel-menu-button { background: #e6eee8; color: #173b2b; }
+.menu-message { margin-top: 14px; color: #17633d; }
+.menu-message.is-error { color: #b42318; }
+@media (max-width: 560px) {
+  .menu-header { justify-content: flex-start; padding-top: 58px; }
+  .menu-header h1 { margin: 0 auto; }
+  .add-menu-button { top: 0; right: 0; }
+}
