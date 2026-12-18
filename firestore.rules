@@ -39,7 +39,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly([
           'itemId', 'itemName', 'unitPrice', 'units', 'totalPrice',
-          'customerUid', 'customerName', 'customerPhone', 'status', 'createdAt'
+          'customerUid', 'customerName', 'customerPhone', 'status', 'stockReserved', 'createdAt'
         ])
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.itemId is string
@@ -51,6 +51,7 @@ service cloud.firestore {
         && request.resource.data.customerName is string
         && request.resource.data.customerPhone is string
         && request.resource.data.status == 'New'
+        && request.resource.data.stockReserved == false
         && request.resource.data.createdAt == request.time;
 
       // Customers can read their own orders; only the canteen owner can read all orders.
