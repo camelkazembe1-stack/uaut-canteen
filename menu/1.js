@@ -2,7 +2,7 @@ import { auth, db, onAuthStateChanged, getCustomerProfile, renderSidebar } from 
 
 // Ensure the shared navigation is present even when this page is opened directly.
 renderSidebar();
-import { addDoc, collection, doc, onSnapshot, query, orderBy, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { addDoc, collection, doc, onSnapshot, query, orderBy, serverTimestamp, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const OWNER_NAME = "kazembe";
 const OWNER_PHONE = "0780526437";
@@ -43,6 +43,14 @@ main.insertBefore(form, main.querySelector("#menuItems"));
 
 const itemsBox = document.getElementById("menuItems");
 const message = document.getElementById("menuMessage");
+const ordersPanel = document.createElement("section");
+ordersPanel.className = "owner-orders";
+ordersPanel.hidden = true;
+ordersPanel.innerHTML = '<h2>Incoming Orders</h2><div class="owner-orders-list" id="ownerOrdersList"></div>';
+main.appendChild(ordersPanel);
+const ownerOrdersList = ordersPanel.querySelector("#ownerOrdersList");
+let ordersUnsubscribe = null;
+let currentCustomerProfile = null;
 
 function showMessage(text, error = false) {
   message.textContent = text;
@@ -51,6 +59,41 @@ function showMessage(text, error = false) {
 
 let menuUnsubscribe = null;
 let isCanteenManager = false;
+
+function listenForOwnerOrders() {
+  if (ordersUnsubscribe) ordersUnsubscribe();
+  ordersPanel.hidden = !isCanteenManager;
+  if (!isCanteenManager) return;
+  ordersUnsubscribe = onSnapshot(
+    query(collection(db, "canteenOrders"), orderBy("createdAt", "desc")),
+    (snapshot) => {
+      if (snapshot.empty) {
+        ownerOrdersList.innerHTML = '<p class="empty-menu">No orders have been submitted yet.</p>';
+        return;
+      }
+      ownerOrdersList.replaceChildren();
+      snapshot.forEach((orderDoc) => {
+        const order = orderDoc.data();
+        const card = document.createElement("article");
+        card.className = "owner-order-card";
+        const heading = document.createElement("h3");
+        heading.textContent = (order.itemName || "Food") + " × " + Number(order.units || 0);
+        const customer = document.createElement("p");
+        customer.textContent = "Customer: " + (order.customerName || "Unknown") + " · " + (order.customerPhone || "No phone");
+        const total = document.createElement("strong");
+        total.textContent = "Total: TZS " + Number(order.totalPrice || 0).toLocaleString("en-TZ");
+        const status = document.createElement("small");
+        status.textContent = "Status: " + (order.status || "New");
+        card.append(heading, customer, total, status);
+        ownerOrdersList.appendChild(card);
+      });
+    },
+    (error) => {
+      ownerOrdersList.textContent = "Orders could not be loaded. Check Firestore permissions.";
+      console.error("Owner orders subscription failed:", error);
+    }
+  );
+}
 
 function loadMenu() {
   if (menuUnsubscribe) menuUnsubscribe();
@@ -93,6 +136,78 @@ function loadMenu() {
         stock.className = "menu-stock";
         stock.textContent = quantity > 0 ? "Available: " + quantity : "Sold out — hidden from customers";
         card.append(title, description, price, stock);
+        if (!isCanteenManager) {
+          const orderButton = document.createElement("button");
+          orderButton.type = "button";
+          orderButton.className = "order-food-button";
+          orderButton.textContent = "Order";
+          const orderForm = document.createElement("form");
+          orderForm.className = "food-order-form";
+          orderForm.hidden = true;
+          orderForm.innerHTML = '<label>Units<input name="units" type="number" min="1" max="' + quantity + '" step="1" value="1" required></label><button type="submit">Submit order</button><button type="button" class="cancel-order-button">Cancel</button>';
+          orderButton.addEventListener("click", () => {
+            if (!auth.currentUser || !currentCustomerProfile) {
+              showMessage("Please log in on the home page before placing an order.", true);
+              return;
+            }
+            orderForm.hidden = !orderForm.hidden;
+            if (!orderForm.hidden) orderForm.querySelector("input").focus();
+          });
+          orderForm.querySelector(".cancel-order-button").addEventListener("click", () => {
+            orderForm.hidden = true;
+          });
+          orderForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!auth.currentUser || !currentCustomerProfile) {
+              showMessage("Please log in before placing an order.", true);
+              return;
+            }
+            const units = Number(orderForm.elements.units.value);
+            if (!Number.isInteger(units) || units < 1 || units > quantity) {
+              showMessage("Enter a valid number of units available.", true);
+              return;
+            }
+            const submitOrder = orderForm.querySelector('button[type="submit"]');
+            submitOrder.disabled = true;
+            submitOrder.textContent = "Submitting...";
+            try {
+              const menuRef = doc(db, "canteenMenu", itemDoc.id);
+              const orderRef = doc(collection(db, "canteenOrders"));
+              await runTransaction(db, async (transaction) => {
+                const latestItem = await transaction.get(menuRef);
+                if (!latestItem.exists()) throw new Error("This food is no longer available.");
+                const latestQuantity = Number(latestItem.data().quantity || 0);
+                if (latestQuantity < units) throw new Error("Only " + latestQuantity + " unit(s) remain. Please change your order.");
+                transaction.update(menuRef, {
+                  quantity: latestQuantity - units,
+                  stockUpdatedAt: serverTimestamp(),
+                  stockUpdatedBy: auth.currentUser.uid
+                });
+                transaction.set(orderRef, {
+                  itemId: itemDoc.id,
+                  itemName: item.name || "Menu item",
+                  unitPrice: Number(item.price || 0),
+                  units,
+                  totalPrice: Number(item.price || 0) * units,
+                  customerUid: auth.currentUser.uid,
+                  customerName: currentCustomerProfile.name,
+                  customerPhone: currentCustomerProfile.phone,
+                  status: "New",
+                  createdAt: serverTimestamp()
+                });
+              });
+              orderForm.hidden = true;
+              showMessage("Order submitted successfully. The canteen owner has received it.");
+            } catch (error) {
+              console.error("Order submission failed:", error);
+              showMessage(error.message || "Could not submit your order. Please try again.", true);
+            } finally {
+              submitOrder.disabled = false;
+              submitOrder.textContent = "Submit order";
+            }
+          });
+          card.append(orderButton, orderForm);
+        }
         if (isCanteenManager) {
           const stockForm = document.createElement("form");
           stockForm.className = "stock-update-form";
@@ -178,23 +293,29 @@ form.addEventListener("submit", async (event) => {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    currentCustomerProfile = null;
     isCanteenManager = false;
     addButton.hidden = true;
+    listenForOwnerOrders();
     loadMenu();
     return;
   }
   try {
     const profile = await getCustomerProfile(user);
+    currentCustomerProfile = profile;
     const cleanPhone = String(profile?.phone || "").replace(/\D/g, "");
     const cleanOwnerPhone = OWNER_PHONE.replace(/\D/g, "");
     const isOwner = String(profile?.name || "").trim().toLowerCase() === OWNER_NAME &&
       cleanPhone === cleanOwnerPhone;
     isCanteenManager = isOwner;
     addButton.hidden = !isOwner;
+    listenForOwnerOrders();
     loadMenu();
   } catch (error) {
+    currentCustomerProfile = null;
     isCanteenManager = false;
     addButton.hidden = true;
+    listenForOwnerOrders();
     loadMenu();
     console.error("Owner check failed:", error);
   }
