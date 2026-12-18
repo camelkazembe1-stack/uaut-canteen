@@ -1,268 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Welcome to the UAUT Canteen.">
-  <title>Welcome to UAUT Canteen</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      min-height: 100%;
-      margin: 0;
-      overflow: hidden;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      position: relative;
-      isolation: isolate;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #173b2b;
-      background: #f3f8f4;
-    }
-
-    /* Rotate the background layer without rotating the page content. */
-    body::before {
-      content: "";
-      position: fixed;
-      z-index: -1;
-      top: 50%;
-      left: 50%;
-      width: 100dvh;
-      height: 100vw;
-      transform: translate(-50%, -50%) rotate(90deg);
-      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRhvX84RPisarTOC0z60C3owPJSnILSrTXGDIwsbz8LA&s=10");
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
-    }
-
-    .menu-button {
-      position: fixed;
-      top: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 5;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 124px;
-      padding: 12px 26px;
-      border: 0;
-      border-radius: 999px;
-      background: #173b2b;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(23, 59, 43, 0.2);
-    }
-
-    .menu-button:hover {
-      background: #24583f;
-    }
-
-    .login-button {
-      position: fixed;
-      top: 22px;
-      right: 24px;
-      z-index: 5;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 108px;
-      padding: 12px 22px;
-      border: 2px solid #173b2b;
-      border-radius: 999px;
-      background: #fff;
-      color: #173b2b;
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(23, 59, 43, 0.12);
-    }
-
-    .login-button:hover {
-      background: #eaf2ec;
-    }
-
-    .login-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-    .login-button:disabled, .auth-submit:disabled { opacity: .65; cursor: wait; }
-    .account-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .auth-overlay { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; padding: 20px; background: rgba(10,28,19,.58); }
-    .auth-overlay.is-open { display: grid; }
-    .auth-card { position: relative; width: min(100%,420px); padding: 32px; border-radius: 20px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.22); }
-    .auth-card h2 { margin: 0 0 8px; }
-    .auth-card p { margin: 0 0 22px; font-size: .95rem; }
-    .auth-close { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: #607468; font-size: 26px; cursor: pointer; }
-    .auth-field { display: block; margin: 14px 0; }
-    .auth-field span { display: block; margin-bottom: 7px; color: #294a38; font-size: .9rem; font-weight: 700; }
-    .auth-field input { width: 100%; padding: 13px 14px; border: 1px solid #cbd9cf; border-radius: 10px; font: inherit; }
-    .auth-submit { width: 100%; margin-top: 10px; padding: 14px; border: 0; border-radius: 10px; background: #173b2b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    .auth-error { min-height: 20px; margin-top: 12px !important; color: #b42318 !important; font-size: .88rem !important; }
-    @media (max-width: 480px) { .login-button { right: 16px; min-width: auto; padding: 10px 13px; } .account-name { max-width: 92px; } .auth-card { padding: 26px 20px; } }
-
-    @media (max-width: 480px) {
-      .menu-button {
-        left: 24px;
-        transform: none;
-        min-width: 100px;
-        padding-inline: 18px;
-      }
-
-      .login-button {
-        right: 24px;
-        min-width: 92px;
-        padding-inline: 16px;
-      }
-    }
-
-    main {
-      width: min(100%, 680px);
-      max-height: calc(100dvh - 48px);
-      overflow: auto;
-      padding: 64px 28px;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #e0ebe3;
-      border-radius: 20px;
-      box-shadow: 0 16px 45px rgba(23, 59, 43, 0.08);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      line-height: 1.15;
-    }
-
-    p {
-      margin: 18px 0 0;
-      color: #607468;
-      font-size: 1.1rem;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b2b">
+<meta name="description" content="UAUT Canteen">
+<title>UAUT Canteen</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f3f8f4}
+#canteen-app{display:block;width:100%;height:100%;border:0;background:#f3f8f4}
+</style>
 </head>
 <body>
-  <a class="menu-button" href="menu/1.html">MENU</a>
-  <button class="login-button" id="accountButton" type="button">LOGIN</button>
-  <main>
-    <h1>Welcome to UAUT Canteen</h1>
-    <p>Good food. Great service. Welcome!</p>
-  </main>
-
-  <section class="auth-overlay" id="authOverlay" aria-hidden="true">
-    <form class="auth-card" id="loginForm">
-      <button class="auth-close" id="closeAuth" type="button" aria-label="Close">×</button>
-      <h2>Welcome</h2>
-      <p>Enter your name and phone number to continue.</p>
-      <label class="auth-field"><span>Full name</span><input id="customerName" name="name" type="text" autocomplete="name" maxlength="80" required></label>
-      <label class="auth-field"><span>Phone number</span><input id="customerPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+255..." maxlength="20" required></label>
-      <button class="auth-submit" id="authSubmit" type="submit">SUBMIT</button>
-      <p class="auth-error" id="authError" role="alert"></p>
-    </form>
-  </section>
-
-  <script type="module">
-    import { auth, onAuthStateChanged, signOut, saveCustomerProfile, getCustomerProfile } from "./sidebar.js";
-    const accountButton = document.getElementById("accountButton");
-    const overlay = document.getElementById("authOverlay");
-    const form = document.getElementById("loginForm");
-    const closeButton = document.getElementById("closeAuth");
-    const submitButton = document.getElementById("authSubmit");
-    const errorBox = document.getElementById("authError");
-    let currentProfile = null;
-
-    function openForm() {
-      errorBox.textContent = "";
-      overlay.classList.add("is-open");
-      overlay.setAttribute("aria-hidden", "false");
-      document.getElementById("customerName").focus();
-    }
-    function closeForm() {
-      overlay.classList.remove("is-open");
-      overlay.setAttribute("aria-hidden", "true");
-    }
-
-    function showLoggedIn(profile) {
-      currentProfile = profile;
-      accountButton.innerHTML = '<span class="account-name"></span><span aria-hidden="true">·</span><span>LOGOUT</span>';
-      accountButton.querySelector(".account-name").textContent = profile.name;
-      accountButton.setAttribute("aria-label", "Logged in as " + profile.name + ". Logout");
-    }
-
-    accountButton.addEventListener("click", async () => {
-      if (auth.currentUser && currentProfile) {
-        if (!confirm("Are you sure you want to log out?")) return;
-        accountButton.disabled = true;
-        try { await signOut(auth); }
-        catch (error) { errorBox.textContent = error.message || "Could not log out."; }
-        finally { accountButton.disabled = false; }
-      } else openForm();
-    });
-
-    closeButton.addEventListener("click", closeForm);
-    overlay.addEventListener("click", (event) => { if (event.target === overlay) closeForm(); });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      if (name.length < 2) { errorBox.textContent = "Please enter your full name."; return; }
-      if (!/^(?:\+255|0)[67]\d{8}$/.test(phone)) { errorBox.textContent = "Please enter a valid phone number."; return; }
-
-      submitButton.disabled = true;
-      submitButton.textContent = "SAVING...";
-      errorBox.textContent = "";
-      try {
-        const profile = await saveCustomerProfile(name, phone);
-        showLoggedIn(profile);
-        closeForm();
-        form.reset();
-      } catch (error) {
-        errorBox.textContent = error.code === "auth/operation-not-allowed"
-          ? "Enable Anonymous sign-in in Firebase Authentication."
-          : (error.message || "Could not save your details. Please try again.");
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "SUBMIT";
-      }
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        currentProfile = null;
-        accountButton.textContent = "LOGIN";
-        accountButton.setAttribute("aria-label", "Login");
-        return;
-      }
-      try {
-        currentProfile = await getCustomerProfile(user);
-        if (currentProfile) {
-          showLoggedIn(currentProfile);
-        } else {
-          currentProfile = null;
-          accountButton.textContent = "LOGIN";
-          openForm();
-        }
-      } catch (error) {
-        currentProfile = null;
-        accountButton.textContent = "LOGIN";
-        console.error("Could not load customer profile:", error);
-      }
-    });
-  </script>
+<iframe id="canteen-app" title="UAUT Canteen" src="about:blank" allow="clipboard-read; clipboard-write"></iframe>
+<script>
+(function(){
+const frame=document.getElementById("canteen-app");
+const routes={"/":"/home/1.html","/home":"/home/1.html","/menu":"/menu/1.html"};
+function cleanPath(){let p=location.pathname.replace(/\\/+$/,"")||"/";return routes[p]|| (p.endsWith(".html")?p:"/home/1.html");}
+function openPage(path,replace){
+const target=routes[path]||path;
+if(!target||target[0]!=="/"||target.startsWith("//"))return;
+if(replace)history.replaceState({route:path},"",path);
+else history.pushState({route:path},"",path);
+frame.src=target;
+}
+const first=cleanPath();
+if(location.pathname.endsWith(".html"))history.replaceState({route:"/"},"","/");
+else if(!routes[location.pathname])history.replaceState({route:"/"},"","/");
+frame.src=first;
+window.addEventListener("message",e=>{
+if(e.origin!==location.origin||!e.data||e.data.type!=="UAUT_NAV")return;
+const target=e.data.target;
+if(typeof target!=="string"||!routes[target])return;
+openPage(target,false);
+});
+window.addEventListener("popstate",()=>{frame.src=cleanPath();});
+})();
+</script>
 </body>
 </html>
