@@ -70,7 +70,7 @@ function loadMenu() {
         if (quantity <= 0 && !isCanteenManager) return;
         visibleCount++;
         const card = document.createElement("article");
-        card.className = "menu-item-card";
+        card.className = isCanteenManager ? "menu-item-card manager-card" : "menu-item-card";
         // Show a photo when one exists on the Firestore menu item.
         // Supports common field names without changing the Add Menu form.
         const photoUrl = item.photoUrl || item.imageUrl || item.photo || item.image || "";
@@ -178,7 +178,9 @@ form.addEventListener("submit", async (event) => {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    isCanteenManager = false;
     addButton.hidden = true;
+    loadMenu();
     return;
   }
   try {
