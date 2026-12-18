@@ -278,3 +278,105 @@ main {
 .menu-item-card:not(.manager-card) .food-order-form {
   flex: 0 0 auto;
 }
+
+
+/* Mobile-friendly customer order controls */
+.menu-item-card:not(.manager-card) {
+  min-width: 0;
+}
+
+.order-food-button,
+.food-order-form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 8px;
+  font-size: .9rem;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.order-food-button {
+  box-shadow: 0 2px 5px rgba(23, 99, 61, .16);
+}
+
+.order-food-button:active,
+.food-order-form button:active {
+  transform: scale(.98);
+}
+
+.food-order-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+}
+
+.food-order-form label {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.food-order-form input {
+  min-height: 42px;
+  font-size: 16px;
+}
+
+.food-order-form button {
+  width: 100%;
+  margin: 0;
+}
+
+.food-order-form button[type="submit"] {
+  background: #17633d;
+}
+
+.food-order-form .cancel-order-button {
+  border: 1px solid #cbd9cf;
+}
+
+@media (max-width: 560px) {
+  .menu-item-card:not(.manager-card) {
+    padding: 8px 6px;
+    border-radius: 12px;
+  }
+
+  .order-food-button,
+  .food-order-form button {
+    min-height: 40px;
+    padding: 9px 5px;
+    border-radius: 8px;
+    font-size: .78rem;
+    font-weight: 700;
+  }
+
+  .food-order-form {
+    padding: 8px 6px;
+    gap: 7px;
+  }
+
+  .food-order-form label {
+    font-size: .75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .menu-items {
+    gap: 6px;
+  }
+
+  .menu-item-card:not(.manager-card) {
+    padding: 7px 5px;
+  }
+
+  .order-food-button,
+  .food-order-form button {
+    font-size: .72rem;
+    padding-inline: 3px;
+  }
+}
