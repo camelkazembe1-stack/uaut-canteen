@@ -50,6 +50,13 @@ export function renderSidebar() {
   const style = document.createElement("style");
   style.id = "uaut-sidebar-style";
   style.textContent = `
+    html, body { background: transparent !important; }
+    body { position: relative; isolation: isolate; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1;
+      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3MPyytqz5oaEZFd8GBXiusEnVr8mnvafH1sArFEAbrw&s=10");
+      background-position: center; background-size: cover; background-repeat: no-repeat;
+    }
     .uaut-sidebar {
       position: fixed; z-index: 1000; inset: 0 auto 0 0; width: 250px;
       display: flex; flex-direction: column; padding: 28px 18px;
