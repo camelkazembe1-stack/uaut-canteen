@@ -205,3 +205,11 @@ main {
   cursor: pointer;
 }
 .stock-update-form button:disabled { opacity: .6; cursor: wait; }
+
+.manager-card {
+  aspect-ratio: auto;
+  min-height: 240px;
+  overflow: visible;
+  align-self: start;
+}
+.manager-card .menu-item-photo { aspect-ratio: 16 / 10; }
