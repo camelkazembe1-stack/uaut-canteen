@@ -213,3 +213,46 @@ main {
   align-self: start;
 }
 .manager-card .menu-item-photo { aspect-ratio: 16 / 10; }
+
+
+/* Customer food ordering */
+.order-food-button, .food-order-form button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #17633d;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.food-order-form {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px;
+  border: 1px solid #d7e4da;
+  border-radius: 9px;
+  background: #f6faf7;
+}
+.food-order-form[hidden] { display: none !important; }
+.food-order-form label { display: block; font-size: .78rem; font-weight: 700; text-align: left; }
+.food-order-form input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px;
+  border: 1px solid #cbd9cf;
+  border-radius: 7px;
+}
+.food-order-form button[type="submit"] { background: #173b2b; }
+.food-order-form .cancel-order-button { background: #e6eee8; color: #173b2b; }
+.food-order-form button:disabled { opacity: .6; cursor: wait; }
+.owner-orders { margin-top: 34px; padding-top: 22px; border-top: 2px solid #e0ebe3; }
+.owner-orders[hidden] { display: none !important; }
+.owner-orders h2 { margin: 0 0 14px; }
+.owner-orders-list { display: grid; gap: 10px; }
+.owner-order-card { padding: 14px; border: 1px solid #d6e4d9; border-radius: 11px; background: #f8fbf8; }
+.owner-order-card h3 { margin: 0 0 7px; }
+.owner-order-card p { margin: 5px 0; overflow-wrap: anywhere; }
+.owner-order-card strong, .owner-order-card small { display: block; margin-top: 5px; }
