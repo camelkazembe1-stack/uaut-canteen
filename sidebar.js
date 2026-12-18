@@ -103,6 +103,89 @@ export function renderSidebar() {
   `;
   document.body.appendChild(sidebar);
 
+  // Switch internal pages in-place: no full-page refresh and no loading screen.
+  const view = document.createElement("div");
+  view.id = "uaut-page-view";
+  const homeNodes = Array.from(document.body.childNodes).filter((node) => node !== sidebar && node !== style);
+  homeNodes.forEach((node) => view.appendChild(node));
+  document.body.appendChild(view);
+
+  let currentPath = location.pathname + location.search;
+  let activeStyle = null;
+  let navigationTask = Promise.resolve();
+
+  async function openPage(path, updateHistory = true) {
+    const target = new URL(path, location.href);
+    if (target.origin !== location.origin) return;
+    if (target.pathname === new URL(currentPath, location.href).pathname) return;
+
+    navigationTask = navigationTask.then(async () => {
+      try {
+        const response = await fetch(target.href, { credentials: "same-origin" });
+        if (!response.ok) throw new Error("Page could not be opened.");
+        const html = await response.text();
+        const parsed = new DOMParser().parseFromString(html, "text/html");
+
+        // Keep the original homepage DOM and its working Firebase login handlers.
+        if (target.pathname.endsWith("/index.html") || target.pathname === "/") {
+          view.replaceChildren(...homeNodes);
+          if (activeStyle) { activeStyle.remove(); activeStyle = null; }
+        } else {
+          const nextStyle = parsed.querySelector('link[rel="stylesheet"]');
+          if (activeStyle) activeStyle.remove();
+          activeStyle = null;
+          if (nextStyle) {
+            activeStyle = document.createElement("link");
+            activeStyle.rel = "stylesheet";
+            activeStyle.href = new URL(nextStyle.getAttribute("href"), target).href;
+            document.head.appendChild(activeStyle);
+          }
+
+          const nodes = Array.from(parsed.body.childNodes).filter((node) =>
+            !(node.nodeType === Node.ELEMENT_NODE && node.tagName === "SCRIPT")
+          );
+          view.replaceChildren(...nodes.map((node) => document.importNode(node, true)));
+
+          const moduleScript = parsed.querySelector('script[type="module"][src]');
+          if (moduleScript) {
+            const moduleUrl = new URL(moduleScript.getAttribute("src"), target).href;
+            await import(moduleUrl);
+          }
+        }
+
+        currentPath = target.pathname + target.search;
+        if (updateHistory) history.pushState({ path: currentPath }, "", target.href);
+        sidebar.querySelectorAll("[data-page]").forEach((link) => {
+          const linkUrl = new URL(link.href, location.href);
+          const isMenu = linkUrl.pathname.includes("/menu/");
+          const pageIsMenu = target.pathname.includes("/menu/");
+          if (isMenu === pageIsMenu) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        document.title = parsed.title || "UAUT Canteen";
+        window.scrollTo(0, 0);
+      } catch (error) {
+        console.error("UAUT navigation error:", error);
+      }
+    });
+    return navigationTask;
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target === "_blank" || link.hasAttribute("download")) return;
+    const target = new URL(link.href, location.href);
+    if (target.origin !== location.origin || !/\\.html?$/i.test(target.pathname)) return;
+    event.preventDefault();
+    openPage(target.href);
+  });
+
+  window.addEventListener("popstate", () => {
+    openPage(location.href, false);
+  });
+
   const activePage = location.pathname.includes("/menu/") ? "menu" : "home";
   sidebar.querySelector('[data-page="' + activePage + '"]')?.setAttribute("aria-current", "page");
 }
