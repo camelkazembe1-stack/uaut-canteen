@@ -1,5 +1,5 @@
 import { auth, db, onAuthStateChanged, getCustomerProfile } from "../sidebar.js";
-import { addDoc, collection, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { addDoc, collection, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const OWNER_NAME = "kazembe";
 const OWNER_PHONE = "0780526437";
@@ -45,33 +45,39 @@ function showMessage(text, error = false) {
   message.classList.toggle("is-error", error);
 }
 
-async function loadMenu() {
-  itemsBox.innerHTML = "<p>Menu items will appear here.</p>";
-  try {
-    const snapshot = await getDocs(query(collection(db, "canteenMenu"), orderBy("createdAt", "desc")));
-    if (snapshot.empty) {
-      itemsBox.innerHTML = '<div class="empty-menu">No menu items have been added yet.</div>';
-      return;
+let menuUnsubscribe = null;
+
+function loadMenu() {
+  if (menuUnsubscribe) menuUnsubscribe();
+  itemsBox.innerHTML = "<p>Loading menu...</p>";
+  menuUnsubscribe = onSnapshot(
+    query(collection(db, "canteenMenu"), orderBy("createdAt", "desc")),
+    (snapshot) => {
+      if (snapshot.empty) {
+        itemsBox.innerHTML = '<div class="empty-menu">No menu items have been added yet.</div>';
+        return;
+      }
+      itemsBox.replaceChildren();
+      snapshot.forEach((itemDoc) => {
+        const item = itemDoc.data();
+        const card = document.createElement("article");
+        card.className = "menu-item-card";
+        const title = document.createElement("h3");
+        title.textContent = item.name || "Menu item";
+        const description = document.createElement("p");
+        description.textContent = item.description || "";
+        const price = document.createElement("strong");
+        price.textContent = "TZS " + Number(item.price || 0).toLocaleString("en-TZ");
+        card.append(title, description, price);
+        itemsBox.appendChild(card);
+      });
+    },
+    (error) => {
+      itemsBox.innerHTML = '<div class="empty-menu">Menu items could not be displayed. Please check your internet connection or try again.</div>';
+      console.error("Menu subscription failed:", error);
     }
-    itemsBox.replaceChildren();
-    snapshot.forEach((itemDoc) => {
-      const item = itemDoc.data();
-      const card = document.createElement("article");
-      card.className = "menu-item-card";
-      const title = document.createElement("h3");
-      title.textContent = item.name || "Menu item";
-      const description = document.createElement("p");
-      description.textContent = item.description || "";
-      const price = document.createElement("strong");
-      price.textContent = "TZS " + Number(item.price || 0).toLocaleString("en-TZ");
-      card.append(title, description, price);
-      itemsBox.appendChild(card);
-    });
-  } catch (error) {
-    itemsBox.innerHTML = '<div class="empty-menu">Menu items could not be displayed.</div>';
-    console.error("Menu load failed:", error);
-  }
-}
+  );
+
 
 addButton.addEventListener("click", () => {
   form.hidden = !form.hidden;
@@ -104,7 +110,6 @@ form.addEventListener("submit", async (event) => {
     form.reset();
     form.hidden = true;
     showMessage("Menu item added successfully.");
-    await loadMenu();
   } catch (error) {
     console.error("Could not add menu item:", error);
     showMessage("Could not save. Check your Firestore permissions and try again.", true);
