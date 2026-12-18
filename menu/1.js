@@ -1,4 +1,7 @@
-import { auth, db, onAuthStateChanged, getCustomerProfile } from "../sidebar.js";
+import { auth, db, onAuthStateChanged, getCustomerProfile, renderSidebar } from "../sidebar.js";
+
+// Ensure the shared navigation is present even when this page is opened directly.
+renderSidebar();
 import { addDoc, collection, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const OWNER_NAME = "kazembe";
@@ -73,7 +76,8 @@ function loadMenu() {
       });
     },
     (error) => {
-      itemsBox.innerHTML = '<div class="empty-menu">Menu items could not be displayed. Please check your internet connection or try again.</div>';
+      itemsBox.innerHTML = '<div class="empty-menu"><strong>Menu could not be loaded.</strong><br>Check your connection or Firestore read permissions, then try again.</div>';
+      showMessage("Firebase error: " + (error.code || error.message || "unknown error"), true);
       console.error("Menu subscription failed:", error);
     }
   );
