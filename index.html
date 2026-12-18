@@ -196,6 +196,13 @@
       overlay.setAttribute("aria-hidden", "true");
     }
 
+    function showLoggedIn(profile) {
+      currentProfile = profile;
+      accountButton.innerHTML = '<span class="account-name"></span><span aria-hidden="true">·</span><span>LOGOUT</span>';
+      accountButton.querySelector(".account-name").textContent = profile.name;
+      accountButton.setAttribute("aria-label", "Logged in as " + profile.name + ". Logout");
+    }
+
     accountButton.addEventListener("click", async () => {
       if (auth.currentUser && currentProfile) {
         if (!confirm("Are you sure you want to log out?")) return;
@@ -220,7 +227,8 @@
       submitButton.textContent = "SAVING...";
       errorBox.textContent = "";
       try {
-        await saveCustomerProfile(name, phone);
+        const profile = await saveCustomerProfile(name, phone);
+        showLoggedIn(profile);
         closeForm();
         form.reset();
       } catch (error) {
@@ -243,9 +251,7 @@
       try {
         currentProfile = await getCustomerProfile(user);
         if (currentProfile) {
-          accountButton.innerHTML = '<span class="account-name"></span><span aria-hidden="true">·</span><span>LOGOUT</span>';
-          accountButton.querySelector(".account-name").textContent = currentProfile.name;
-          accountButton.setAttribute("aria-label", "Logged in as " + currentProfile.name + ". Logout");
+          showLoggedIn(currentProfile);
         } else {
           currentProfile = null;
           accountButton.textContent = "LOGIN";
