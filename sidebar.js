@@ -137,7 +137,7 @@ export function renderSidebar() {
     menuToggle.setAttribute("aria-expanded", String(open));
     menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
     menuToggle.textContent = open ? "×" : "☰";
-    backdrop.hidden = !open;
+    backdrop.hidden = !open || window.matchMedia("(min-width: 761px)").matches;
   }
   menuToggle.addEventListener("click", () => {
     setSidebarOpen(document.body.classList.contains("uaut-sidebar-closed"));
