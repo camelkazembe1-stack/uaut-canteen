@@ -221,7 +221,7 @@
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
       if (name.length < 2) { errorBox.textContent = "Please enter your full name."; return; }
-      if (!/^\\+?[0-9\\s()-]{7,20}$/.test(phone)) { errorBox.textContent = "Please enter a valid phone number."; return; }
+      if (!/^(?:\+255|0)[67]\d{8}$/.test(phone)) { errorBox.textContent = "Please enter a valid phone number."; return; }
 
       submitButton.disabled = true;
       submitButton.textContent = "SAVING...";
