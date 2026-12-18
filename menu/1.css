@@ -256,3 +256,25 @@ main {
 .owner-order-card h3 { margin: 0 0 7px; }
 .owner-order-card p { margin: 5px 0; overflow-wrap: anywhere; }
 .owner-order-card strong, .owner-order-card small { display: block; margin-top: 5px; }
+
+
+/* Keep customer food cards fully visible and make the whole card tappable. */
+.menu-item-card:not(.manager-card) {
+  aspect-ratio: auto;
+  min-height: 230px;
+  height: auto;
+  overflow: visible;
+  cursor: pointer;
+  justify-content: flex-start;
+}
+.menu-item-card:not(.manager-card) .menu-item-photo {
+  flex: 0 0 auto;
+  max-height: 130px;
+}
+.menu-item-card:not(.manager-card) .order-food-button {
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+.menu-item-card:not(.manager-card) .food-order-form {
+  flex: 0 0 auto;
+}
