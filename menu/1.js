@@ -85,6 +85,52 @@ function listenForOwnerOrders() {
         const status = document.createElement("small");
         status.textContent = "Status: " + (order.status || "New");
         card.append(heading, customer, total, status);
+
+        if ((order.status || "New") === "New") {
+          const serveButton = document.createElement("button");
+          serveButton.type = "button";
+          serveButton.className = "serve-order-button";
+          serveButton.textContent = "Serve order";
+          serveButton.addEventListener("click", async () => {
+            serveButton.disabled = true;
+            serveButton.textContent = "Serving...";
+            try {
+              const orderRef = doc(db, "canteenOrders", orderDoc.id);
+              const menuRef = doc(db, "canteenMenu", order.itemId);
+              await runTransaction(db, async (transaction) => {
+                const latestOrder = await transaction.get(orderRef);
+                if (!latestOrder.exists()) throw new Error("This order no longer exists.");
+                if ((latestOrder.data().status || "New") !== "New") {
+                  throw new Error("This order has already been processed.");
+                }
+                const latestMenu = await transaction.get(menuRef);
+                if (!latestMenu.exists()) throw new Error("The menu item no longer exists.");
+                const currentStock = Number(latestMenu.data().quantity || 0);
+                const servedUnits = Number(latestOrder.data().units || 0);
+                if (!Number.isInteger(servedUnits) || servedUnits < 1) throw new Error("Invalid order quantity.");
+                if (currentStock < servedUnits) {
+                  throw new Error("Not enough stock to serve this order. Available: " + currentStock + ".");
+                }
+                transaction.update(menuRef, {
+                  quantity: currentStock - servedUnits,
+                  stockUpdatedAt: serverTimestamp(),
+                  stockUpdatedBy: auth.currentUser.uid
+                });
+                transaction.update(orderRef, {
+                  status: "Served",
+                  servedAt: serverTimestamp(),
+                  servedBy: auth.currentUser.uid
+                });
+              });
+            } catch (error) {
+              console.error("Serving order failed:", error);
+              showMessage(error.message || "Could not mark this order as served.", true);
+              serveButton.disabled = false;
+              serveButton.textContent = "Serve order";
+            }
+          });
+          card.appendChild(serveButton);
+        }
         ownerOrdersList.appendChild(card);
       });
     },
@@ -177,19 +223,8 @@ function loadMenu() {
             submitOrder.disabled = true;
             submitOrder.textContent = "Submitting...";
             try {
-              const menuRef = doc(db, "canteenMenu", itemDoc.id);
               const orderRef = doc(collection(db, "canteenOrders"));
               await runTransaction(db, async (transaction) => {
-                const latestItem = await transaction.get(menuRef);
-                if (!latestItem.exists()) throw new Error("This food is no longer available.");
-                const latestQuantity = Number(latestItem.data().quantity || 0);
-                if (latestQuantity < units) throw new Error("Only " + latestQuantity + " unit(s) remain. Please change your order.");
-                transaction.update(menuRef, {
-                  quantity: latestQuantity - units,
-                  stockUpdatedAt: serverTimestamp(),
-                  stockUpdatedBy: auth.currentUser.uid,
-                  lastOrderId: orderRef.id
-                });
                 transaction.set(orderRef, {
                   itemId: itemDoc.id,
                   itemName: item.name || "Menu item",
