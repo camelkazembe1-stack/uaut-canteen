@@ -1,2 +1,135 @@
-import { renderSidebar } from "../sidebar.js";
-renderSidebar();
+import { auth, db, onAuthStateChanged, getCustomerProfile } from "../sidebar.js";
+import { addDoc, collection, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const OWNER_NAME = "kazembe";
+const OWNER_PHONE = "0780526437";
+const main = document.querySelector("main");
+const header = document.querySelector(".menu-header");
+
+main.innerHTML = `
+  <div class="menu-intro">
+    <h2>Our Menu</h2>
+    <p>Explore food and drinks available at UAUT Canteen.</p>
+  </div>
+  <div id="menuItems" class="menu-items" aria-live="polite"></div>
+  <p id="menuMessage" class="menu-message" role="status"></p>
+`;
+
+const addButton = document.createElement("button");
+addButton.className = "add-menu-button";
+addButton.type = "button";
+addButton.textContent = "+ Add Menu";
+addButton.hidden = true;
+header.appendChild(addButton);
+
+const form = document.createElement("form");
+form.className = "add-menu-form";
+form.hidden = true;
+form.innerHTML = `
+  <h3>Add a menu item</h3>
+  <label>Item name<input name="name" type="text" maxlength="80" required placeholder="e.g. Chips mayai"></label>
+  <label>Price (TZS)<input name="price" type="number" min="1" step="1" required placeholder="e.g. 5000"></label>
+  <label>Description<textarea name="description" rows="3" maxlength="300" placeholder="Describe the item"></textarea></label>
+  <div class="menu-form-actions">
+    <button type="button" class="cancel-menu-button">Cancel</button>
+    <button type="submit" class="save-menu-button">Save item</button>
+  </div>
+`;
+main.insertBefore(form, main.querySelector("#menuItems"));
+
+const itemsBox = document.getElementById("menuItems");
+const message = document.getElementById("menuMessage");
+
+function showMessage(text, error = false) {
+  message.textContent = text;
+  message.classList.toggle("is-error", error);
+}
+
+async function loadMenu() {
+  itemsBox.innerHTML = "<p>Menu items will appear here.</p>";
+  try {
+    const snapshot = await getDocs(query(collection(db, "canteenMenu"), orderBy("createdAt", "desc")));
+    if (snapshot.empty) {
+      itemsBox.innerHTML = '<div class="empty-menu">No menu items have been added yet.</div>';
+      return;
+    }
+    itemsBox.replaceChildren();
+    snapshot.forEach((itemDoc) => {
+      const item = itemDoc.data();
+      const card = document.createElement("article");
+      card.className = "menu-item-card";
+      const title = document.createElement("h3");
+      title.textContent = item.name || "Menu item";
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+      const price = document.createElement("strong");
+      price.textContent = "TZS " + Number(item.price || 0).toLocaleString("en-TZ");
+      card.append(title, description, price);
+      itemsBox.appendChild(card);
+    });
+  } catch (error) {
+    itemsBox.innerHTML = '<div class="empty-menu">Menu items could not be displayed.</div>';
+    console.error("Menu load failed:", error);
+  }
+}
+
+addButton.addEventListener("click", () => {
+  form.hidden = !form.hidden;
+  if (!form.hidden) form.querySelector('input[name="name"]').focus();
+});
+form.querySelector(".cancel-menu-button").addEventListener("click", () => {
+  form.reset();
+  form.hidden = true;
+  showMessage("");
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submit = form.querySelector(".save-menu-button");
+  const data = new FormData(form);
+  const name = String(data.get("name") || "").trim();
+  const price = Number(data.get("price"));
+  const description = String(data.get("description") || "").trim();
+  if (!name || !Number.isFinite(price) || price <= 0) {
+    showMessage("Enter a valid item name and price.", true);
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "Saving...";
+  try {
+    await addDoc(collection(db, "canteenMenu"), {
+      name, price, description, createdAt: serverTimestamp(),
+      createdBy: auth.currentUser?.uid || null
+    });
+    form.reset();
+    form.hidden = true;
+    showMessage("Menu item added successfully.");
+    await loadMenu();
+  } catch (error) {
+    console.error("Could not add menu item:", error);
+    showMessage("Could not save. Check your Firestore permissions and try again.", true);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Save item";
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    addButton.hidden = true;
+    return;
+  }
+  try {
+    const profile = await getCustomerProfile(user);
+    const cleanPhone = String(profile?.phone || "").replace(/\D/g, "");
+    const cleanOwnerPhone = OWNER_PHONE.replace(/\D/g, "");
+    const isOwner = String(profile?.name || "").trim().toLowerCase() === OWNER_NAME &&
+      cleanPhone === cleanOwnerPhone;
+    addButton.hidden = !isOwner;
+  } catch (error) {
+    addButton.hidden = true;
+    console.error("Owner check failed:", error);
+  }
+});
+
+loadMenu();
