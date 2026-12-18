@@ -176,7 +176,8 @@
   </section>
 
   <script type="module">
-    import { auth, onAuthStateChanged, signOut, saveCustomerProfile, getCustomerProfile } from "./sidebar.js";
+    import { auth, onAuthStateChanged, signOut, saveCustomerProfile, getCustomerProfile, renderSidebar } from "./sidebar.js";
+    renderSidebar();
     const accountButton = document.getElementById("accountButton");
     const overlay = document.getElementById("authOverlay");
     const form = document.getElementById("loginForm");
