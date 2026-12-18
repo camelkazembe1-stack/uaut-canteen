@@ -1,8 +1,0 @@
-{
-  "version": 2,
-  "rewrites": [
-    { "source": "/", "destination": "/home/1.html" },
-    { "source": "/home", "destination": "/home/1.html" },
-    { "source": "/menu", "destination": "/menu/1.html" }
-  ]
-}
