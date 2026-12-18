@@ -1,13 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function isCanteenMenuOwner() {
-      let profile = get(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid)).data;
       return request.auth != null
-        && profile.name is string
-        && profile.name.matches('(?i)^kazembe
-        && profile.phone is string
-        && profile.phone.matches('^(0780526437|[+]255780526437|255780526437);
+        && exists(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid)).data.name is string
+        && get(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid)).data.name.matches('(?i)^kazembe$')
+        && get(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid)).data.phone is string
+        && get(/databases/$(database)/documents/canteenCustomers/$(request.auth.uid)).data.phone.matches('^(0780526437|\\+255780526437|255780526437)$');
     }
 
     match /canteenCustomers/{userId} {
@@ -21,142 +22,33 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && request.resource.data.phone.size() >= 7
         && request.resource.data.phone.size() <= 20;
+
       allow read: if request.auth != null && request.auth.uid == userId;
+
       allow update: if request.auth != null
         && request.auth.uid == userId
         && request.resource.data.uid == userId
         && request.resource.data.name is string
         && request.resource.data.phone is string;
+
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     match /canteenMenu/{itemId} {
+      // Menu is public so visitors do not need to log in to browse it.
       allow read: if true;
-      allow create: if request.auth != null
-        && isCanteenMenuOwner()
+
+      allow create: if isCanteenMenuOwner()
         && request.resource.data.keys().hasOnly(['name', 'price', 'description', 'createdAt', 'createdBy'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.price is number
         && request.resource.data.price > 0
         && request.resource.data.description is string
+        && request.resource.data.createdAt is timestamp
         && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if request.auth != null && isCanteenMenuOwner();
-    }
-  }
-})
-        && profile.phone is string
-        && profile.phone.matches('^(0780526437|\+255780526437|255780526437)$');
-    }
 
-    match /canteenCustomers/{userId} {
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'createdAt'])
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 2
-        && request.resource.data.name.size() <= 80
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 20;
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && request.resource.data.phone is string;
-      allow delete: if request.auth != null && request.auth.uid == userId;
-    }
-
-    match /canteenMenu/{itemId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && isCanteenMenuOwner()
-        && request.resource.data.keys().hasOnly(['name', 'price', 'description', 'createdAt', 'createdBy'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.price is number
-        && request.resource.data.price > 0
-        && request.resource.data.description is string
-        && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if request.auth != null && isCanteenMenuOwner();
-    }
-  }
-});
-    }
-
-    match /canteenCustomers/{userId} {
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'createdAt'])
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 2
-        && request.resource.data.name.size() <= 80
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 20;
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && request.resource.data.phone is string;
-      allow delete: if request.auth != null && request.auth.uid == userId;
-    }
-
-    match /canteenMenu/{itemId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && isCanteenMenuOwner()
-        && request.resource.data.keys().hasOnly(['name', 'price', 'description', 'createdAt', 'createdBy'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.price is number
-        && request.resource.data.price > 0
-        && request.resource.data.description is string
-        && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if request.auth != null && isCanteenMenuOwner();
-    }
-  }
-})
-        && profile.phone is string
-        && profile.phone.matches('^(0780526437|\+255780526437|255780526437)$');
-    }
-
-    match /canteenCustomers/{userId} {
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'createdAt'])
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 2
-        && request.resource.data.name.size() <= 80
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 20;
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.uid == userId
-        && request.resource.data.name is string
-        && request.resource.data.phone is string;
-      allow delete: if request.auth != null && request.auth.uid == userId;
-    }
-
-    match /canteenMenu/{itemId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && isCanteenMenuOwner()
-        && request.resource.data.keys().hasOnly(['name', 'price', 'description', 'createdAt', 'createdBy'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.price is number
-        && request.resource.data.price > 0
-        && request.resource.data.description is string
-        && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if request.auth != null && isCanteenMenuOwner();
+      allow update, delete: if isCanteenMenuOwner();
     }
   }
 }
