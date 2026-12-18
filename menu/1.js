@@ -65,6 +65,18 @@ function loadMenu() {
         const item = itemDoc.data();
         const card = document.createElement("article");
         card.className = "menu-item-card";
+        // Show a photo when one exists on the Firestore menu item.
+        // Supports common field names without changing the Add Menu form.
+        const photoUrl = item.photoUrl || item.imageUrl || item.photo || item.image || "";
+        if (typeof photoUrl === "string" && photoUrl.trim()) {
+          const photo = document.createElement("img");
+          photo.className = "menu-item-photo";
+          photo.src = photoUrl.trim();
+          photo.alt = item.name ? item.name + " photo" : "Menu item photo";
+          photo.loading = "lazy";
+          photo.addEventListener("error", () => photo.remove(), { once: true });
+          card.appendChild(photo);
+        }
         const title = document.createElement("h3");
         title.textContent = item.name || "Menu item";
         const description = document.createElement("p");
