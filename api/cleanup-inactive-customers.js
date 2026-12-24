@@ -18,7 +18,7 @@ function timestampMillis(value) {
 
 function isLegacyOwner(data) {
   const name = String(data.name || '').trim().toLowerCase();
-  const phone = String(data.phone || '').replace(/\\D/g, '');
+  const phone = String(data.phone || '').split('').filter(char => char >= '0' && char <= '9').join('');
   return name === LEGACY_OWNER_NAME && phone === LEGACY_OWNER_PHONE;
 }
 
