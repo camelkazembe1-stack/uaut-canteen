@@ -2,6 +2,7 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function signedIn(){return request.auth != null;}
+  function isRegisteredCustomer(){return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name is string && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone is string;}
   function isAdmin(){return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name == 'kazembe said jamal' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == '0780526437';}
   match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
   match /users/{uid} {
@@ -12,9 +13,9 @@ service cloud.firestore {
   }
   match /menu/{id} { allow read: if true; allow create, update, delete: if isAdmin(); }
   match /orders/{id} {
-   allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'Pending' && request.resource.data.customerConfirmed == false;
+   allow create: if isRegisteredCustomer() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'Pending' && request.resource.data.customerConfirmed == false;
    allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-   allow update: if signedIn() && (isAdmin() || (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerConfirmed','updatedAt']) && request.resource.data.customerConfirmed == true));
+   allow update: if isAdmin() || (isRegisteredCustomer() && resource.data.userId == request.auth.uid && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerConfirmed','updatedAt']) && request.resource.data.customerConfirmed == true) || (resource.data.status in ['Pending','Preparing','Ready'] && request.resource.data.status == resource.data.status && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','total','updatedAt']) && request.resource.data.items is list && request.resource.data.total is number)));
    allow delete: if isAdmin();
   }
   match /feedback/{id} { allow create: if signedIn() && request.resource.data.userId == request.auth.uid; allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid); allow update, delete: if isAdmin(); }
