@@ -24,10 +24,11 @@
       ]
     }
   ],
-  "crons": [
-    {
+  "schedules": {
+    "inactive-customer-cleanup": {
       "path": "/api/cleanup-inactive-customers",
-      "schedule": "0 2 * * *"
+      "schedule": "*/15 * * * *",
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
