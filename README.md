@@ -4,17 +4,15 @@ Responsive canteen ordering and management website built for Vercel + Firebase.
 
 ## Deploy
 1. Import this repository into Vercel.
-2. Add these Vercel Environment Variables (Production, Preview, and Development as needed):
-   - `FIREBASE_API_KEY`
-   - `FIREBASE_AUTH_DOMAIN`
-   - `FIREBASE_PROJECT_ID`
-   - `FIREBASE_STORAGE_BUCKET`
-   - `FIREBASE_MESSAGING_SENDER_ID`
-   - `FIREBASE_APP_ID`
-   - `FIREBASE_MEASUREMENT_ID` (optional)
+2. The Firebase web configuration is already set in `api/config.js`; no Firebase configuration environment variables are required in Vercel.
 3. In Firebase Authentication, enable **Anonymous** sign-in.
 4. Publish the contents of `firestore.rules` in Firebase Console → Firestore Database → Rules.
-5. Deploy. The root URL opens the customer interface directly.
+5. Ensure the deployed Vercel hostname is listed under Firebase Authentication → Settings → Authorized domains.
+6. Deploy. The root URL opens the customer interface directly.
+
+## Firebase project
+This app uses the existing Firebase project `jamal-multisystem-managment`.
+The Firebase web configuration is public client configuration, not a private service-account credential. Never add Firebase Admin SDK private keys or service-account JSON to this repository.
 
 ## First setup
 - Registration asks only for full name and phone number. No OTP, password, or PIN is requested. Firebase anonymous authentication maintains the session in the same browser. This is a lightweight no-password registration, not verified phone-number authentication; users cannot securely recover the same account on a different browser/device.
@@ -30,6 +28,6 @@ Responsive canteen ordering and management website built for Vercel + Firebase.
 - Firestore security rules restrict customer records and orders to their owners and admin-only management actions.
 
 ## Notes
-- Customer ordering and data features require Firebase project configuration and published Firestore rules.
+- Customer ordering and data features require Anonymous Authentication and published Firestore rules in the configured Firebase project.
 - Menu items are added by the owner through the Admin → Manage menu page after admin provisioning.
 - This project does not send SMS or external notifications; order confirmation/status is visible in the website.

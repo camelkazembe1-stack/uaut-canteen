@@ -1,1 +1,15 @@
-module.exports = (req, res) => { res.setHeader('Cache-Control','no-store'); res.setHeader('Content-Type','application/json'); const names=['FIREBASE_API_KEY','FIREBASE_AUTH_DOMAIN','FIREBASE_PROJECT_ID','FIREBASE_STORAGE_BUCKET','FIREBASE_MESSAGING_SENDER_ID','FIREBASE_APP_ID','FIREBASE_MEASUREMENT_ID']; const keys=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId','measurementId']; const config={}; keys.forEach((k,i)=>{config[k]=process.env[names[i]]||''}); if(!config.apiKey||!config.projectId||!config.appId) return res.status(503).json({error:'Firebase environment variables are not configured in Vercel.'}); return res.status(200).json(config); };
+const firebaseConfig = {
+  apiKey: 'AIzaSyAGYva9Y7VhynSlcclsZYAsAYL4kDExM2U',
+  authDomain: 'jamal-multisystem-managment.firebaseapp.com',
+  projectId: 'jamal-multisystem-managment',
+  storageBucket: 'jamal-multisystem-managment.firebasestorage.app',
+  messagingSenderId: '59322369550',
+  appId: '1:59322369550:web:aefc7c08b98056fa9d9e5f',
+  measurementId: 'G-7RFY4ZX0T0'
+};
+
+module.exports = (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'application/json');
+  return res.status(200).json(firebaseConfig);
+};
