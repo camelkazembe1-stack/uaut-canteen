@@ -70,3 +70,15 @@
 .manage-food-placeholder{font-size:26px}
 .image-missing{background:#edf2e9}
 @media(max-width:680px){.manage-food-image,.manage-food-placeholder{width:64px;height:56px;flex-basis:64px}}
+
+/* Sales report and top-right sales total */
+#salesNav{margin-left:auto;color:var(--green);font-weight:850;white-space:nowrap;padding:9px 12px;border-radius:10px;background:#edf4e6}
+#salesNav:hover{background:#dfeeda;color:var(--green2)}
+#salesNav[hidden]{display:none}
+.sales-order{padding:18px 0;border-bottom:1px solid var(--line)}
+.sales-order:last-child{border-bottom:0}
+.sales-order-head,.sales-order-total,.sales-item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sales-items{margin:13px 0 10px;padding:10px 14px;background:#f7f8f3;border-radius:10px}
+.sales-item{padding:5px 0;font-size:13px;color:#536158}
+.sales-order-total{padding-top:10px;border-top:1px dashed #d8e1d8;color:var(--green)}
+@media(max-width:680px){#salesNav{margin-left:0;text-align:center}.sales-order-head{align-items:flex-start}}
