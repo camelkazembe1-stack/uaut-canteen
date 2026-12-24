@@ -44,3 +44,20 @@
   }
   .sidebar>a{width:100%;min-height:46px}
 }
+
+/* Keep management navigation links as separate full-width rows */
+#adminNav>a{
+  display:flex;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  white-space:normal;
+}
+#adminNav>a span{
+  display:block;
+  min-width:0;
+  flex:1 1 auto;
+}
