@@ -9,3 +9,38 @@
 #adminNav>a.selected{border-color:#d7ef9b}
 #adminNav>a span{line-height:1.25}
 @media(max-width:680px){#adminNav{margin-top:7px;padding-top:9px}#adminNav>a{min-height:44px;padding:10px 13px}}
+
+/* Sidebar rows: full-width navigation items with independent vertical scrolling */
+.sidebar{
+  position:sticky;
+  top:76px;
+  align-self:flex-start;
+  height:calc(100vh - 76px);
+  height:calc(100dvh - 76px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#78998a #123d32;
+}
+.sidebar>a{
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  flex:0 0 auto;
+  align-items:center;
+  white-space:normal;
+}
+.sidebar>#adminNav{width:100%;flex:0 0 auto}
+.sidebar-foot{flex:0 0 auto}
+@media(max-width:680px){
+  .sidebar{
+    position:relative;
+    top:auto;
+    height:auto;
+    max-height:calc(100dvh - 66px);
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .sidebar>a{width:100%;min-height:46px}
+}
