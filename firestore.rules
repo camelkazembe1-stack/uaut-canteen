@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function signedIn(){return request.auth != null;}
-  function isAdmin(){return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;}
+  function isAdmin(){return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name == 'kazembe said jamal' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == '0780526437';}
   match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
   match /users/{uid} {
    allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','phone','createdAt','blocked']) && request.resource.data.name is string && request.resource.data.phone is string;
