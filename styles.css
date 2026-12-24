@@ -61,3 +61,12 @@
   min-width:0;
   flex:1 1 auto;
 }
+
+/* Food image preview and owner menu thumbnails */
+.food-image-preview{min-height:120px;max-width:260px;border:1px dashed #cbd7ce;border-radius:12px;background:#f7f8f3;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center;padding:10px}
+.food-image-preview img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:8px}
+.manage-food-info{display:flex;align-items:center;gap:13px;min-width:0}
+.manage-food-image,.manage-food-placeholder{width:76px;height:62px;flex:0 0 76px;object-fit:cover;border-radius:9px;background:#edf2e9;display:grid;place-items:center}
+.manage-food-placeholder{font-size:26px}
+.image-missing{background:#edf2e9}
+@media(max-width:680px){.manage-food-image,.manage-food-placeholder{width:64px;height:56px;flex-basis:64px}}
