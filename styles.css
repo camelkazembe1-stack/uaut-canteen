@@ -82,3 +82,8 @@
 .sales-item{padding:5px 0;font-size:13px;color:#536158}
 .sales-order-total{padding-top:10px;border-top:1px dashed #d8e1d8;color:var(--green)}
 @media(max-width:680px){#salesNav{margin-left:0;text-align:center}.sales-order-head{align-items:flex-start}}
+
+/* Destructive customer-list action */
+.btn-danger{background:#c62828;color:#fff;border:1px solid #a91f1f;box-shadow:0 3px 9px #8f171722}
+.btn-danger:hover,.btn-danger:focus-visible{background:#a91f1f;color:#fff;filter:brightness(.98);outline:3px solid #c6282833;outline-offset:2px}
+.btn-danger:disabled{opacity:.65;cursor:wait;transform:none}
