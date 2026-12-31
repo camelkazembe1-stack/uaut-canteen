@@ -1,11 +1,11 @@
 const firebaseConfig = {
-  apiKey: 'AIzaSyAGYva9Y7VhynSlcclsZYAsAYL4kDExM2U',
-  authDomain: 'jamal-multisystem-managment.firebaseapp.com',
-  projectId: 'jamal-multisystem-managment',
-  storageBucket: 'jamal-multisystem-managment.firebasestorage.app',
-  messagingSenderId: '59322369550',
-  appId: '1:59322369550:web:aefc7c08b98056fa9d9e5f',
-  measurementId: 'G-7RFY4ZX0T0'
+  apiKey: 'AIzaSyCbtr-vJdu011Bx4lDZahGNN5KhSz3i0Mc',
+  authDomain: 'kazembe-jamal.firebaseapp.com',
+  projectId: 'kazembe-jamal',
+  storageBucket: 'kazembe-jamal.firebasestorage.app',
+  messagingSenderId: '920962920363',
+  appId: '1:920962920363:web:01f0516614a2c2bcf72cee',
+  measurementId: 'G-JS7KT5GMXB'
 };
 
 module.exports = (req, res) => {
