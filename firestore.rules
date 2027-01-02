@@ -144,10 +144,11 @@ service cloud.firestore {
   match /transactions/{id} {
 
    // Only administrators can view financial records.
-   allow read: if signedIn();
+   allow read: if signedIn() && resource.data.createdBy == request.auth.uid;
 
-   // Any anonymously authenticated application user can view and create business transactions.
+   // An anonymous account can create and view only its own business transactions.
    allow create: if signedIn() &&
+    request.resource.data.createdBy == request.auth.uid &&
     request.resource.data.keys().hasAll([
      'date',
      'detail',
@@ -155,6 +156,7 @@ service cloud.firestore {
      'flow_method',
      'flow',
      'name',
+     'createdBy',
      'createdAt'
     ]) &&
     request.resource.data.keys().hasOnly([
@@ -164,6 +166,7 @@ service cloud.firestore {
      'flow_method',
      'flow',
      'name',
+     'createdBy',
      'createdAt',
      'independent_charge'
     ]) &&
