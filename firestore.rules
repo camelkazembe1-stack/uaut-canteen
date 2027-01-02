@@ -143,7 +143,7 @@ service cloud.firestore {
   // JMS Business Management transactions
   match /transactions/{id} {
 
-   // Only administrators can view financial records.
+   // Each anonymous account can view only its own financial records.
    allow read: if signedIn() && resource.data.createdBy == request.auth.uid;
 
    // An anonymous account can create and view only its own business transactions.
